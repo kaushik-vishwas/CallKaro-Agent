@@ -21,6 +21,17 @@ export type ReceiverListItem = {
   earnings: number;
   rank?: number | null;
   isSpecial?: boolean;
+  /** Receiver code shown as "Receiver ID" (e.g. #RV01). */
+  code?: string;
+  agentName?: string;
+  agentCode?: string;
+  calls?: number;
+  talkTimeLabel?: string;
+  coinsEarned?: number;
+  callCoinsEarned?: number;
+  giftCoinsEarned?: number;
+  chatCoinsEarned?: number;
+  revenue?: number;
 };
 
 export type KycDocument = {

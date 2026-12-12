@@ -32,7 +32,7 @@ function withMailLink(text: string) {
 }
 
 export function LoginPage() {
-  const {agent, loading, login} = useAuth();
+  const {agent, loading, login, notice} = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from =
@@ -112,7 +112,7 @@ export function LoginPage() {
               </button>
             }
           />
-          {error ? <p className={styles.error}>{withMailLink(error)}</p> : null}
+          {error || notice ? <p className={styles.error}>{withMailLink(error || notice)}</p> : null}
           <Button
             type="submit"
             variant="primary"

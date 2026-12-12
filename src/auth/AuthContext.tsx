@@ -12,7 +12,12 @@ import {
   loginAgent,
   type Agent,
 } from '../api/agent';
-import {ApiError, getStoredToken, setStoredToken} from '../api/client';
+import {
+  ApiError,
+  getStoredToken,
+  setAgentUnauthorizedHandler,
+  setStoredToken,
+} from '../api/client';
 
 type AuthContextValue = {
   agent: Agent | null;
@@ -21,6 +26,8 @@ type AuthContextValue = {
   logout: () => void;
   refresh: () => Promise<void>;
   setAgent: (agent: Agent | null) => void;
+  /** Why the session ended, shown on the login page (e.g. signed in elsewhere). */
+  notice: string;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -28,6 +35,16 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({children}: {children: ReactNode}) {
   const [agent, setAgent] = useState<Agent | null>(null);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    setAgentUnauthorizedHandler(message => {
+      setStoredToken(null);
+      setAgent(null);
+      setNotice(message);
+    });
+    return () => setAgentUnauthorizedHandler(null);
+  }, []);
 
   const refresh = useCallback(async () => {
     const token = getStoredToken();
@@ -55,6 +72,7 @@ export function AuthProvider({children}: {children: ReactNode}) {
 
   const login = useCallback(async (email: string, password: string) => {
     const data = await loginAgent(email, password);
+    setNotice('');
     setStoredToken(data.token);
     setAgent(data.agent);
   }, []);
@@ -65,8 +83,8 @@ export function AuthProvider({children}: {children: ReactNode}) {
   }, []);
 
   const value = useMemo(
-    () => ({agent, loading, login, logout, refresh, setAgent}),
-    [agent, loading, login, logout, refresh],
+    () => ({agent, loading, login, logout, refresh, setAgent, notice}),
+    [agent, loading, login, logout, refresh, notice],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

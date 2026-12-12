@@ -1,6 +1,7 @@
 import {useState, type ReactNode} from 'react';
 import {Menu, X} from 'lucide-react';
 import {Sidebar} from '../Sidebar/Sidebar';
+import {NotificationBell} from '../NotificationBell/NotificationBell';
 import styles from './AppLayout.module.css';
 
 type AppLayoutProps = {
@@ -29,6 +30,8 @@ export function AppLayout({children}: AppLayoutProps) {
           onClick={() => setMobileOpen(false)}
         />
       ) : null}
+
+      <NotificationBell />
 
       <Sidebar open={mobileOpen} onNavigate={() => setMobileOpen(false)} />
 

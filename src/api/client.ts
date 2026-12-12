@@ -4,6 +4,14 @@ const TOKEN_KEY = 'callkaro_agent_token';
 
 export {getApiBaseUrl};
 
+type UnauthorizedHandler = (message: string) => void;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+/** Called when a signed-in request is refused with 401 (signed in elsewhere, suspended, token expired). */
+export function setAgentUnauthorizedHandler(handler: UnauthorizedHandler | null) {
+  unauthorizedHandler = handler;
+}
+
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -57,10 +65,9 @@ export async function apiRequest<T>(
   }
 
   if (!response.ok || payload?.success === false) {
-    throw new ApiError(
-      payload?.message || `Request failed (${response.status})`,
-      payload?.statusCode || response.status,
-    );
+    const message = payload?.message || `Request failed (${response.status})`;
+    if (response.status === 401 && token) unauthorizedHandler?.(message);
+    throw new ApiError(message, payload?.statusCode || response.status);
   }
 
   // Backend `ok()` spreads data at top level AND under data
