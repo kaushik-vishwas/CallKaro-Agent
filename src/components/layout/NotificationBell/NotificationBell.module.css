@@ -5,6 +5,13 @@
   z-index: 40;
 }
 
+/* On phones the hamburger menu sits at the top right; keep the bell to its left. */
+@media (max-width: 1023px) {
+  .wrap {
+    right: 68px;
+  }
+}
+
 .bell {
   position: relative;
   width: 40px;
