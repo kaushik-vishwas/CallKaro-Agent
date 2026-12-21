@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {Link, Navigate, useNavigate, useParams} from 'react-router-dom';
+import {Link, Navigate, useParams} from 'react-router-dom';
 import {ArrowLeft, Check, Download, Play, Plus, X} from 'lucide-react';
 import {Badge, Button, Card, Input, TextArea} from '../../components/ui';
 import {
@@ -65,7 +65,6 @@ function draftFromProfile(profile: ReceiverProfile): ProxyDraft {
 
 export function ReviewReceiverPage() {
   const {id = ''} = useParams();
-  const navigate = useNavigate();
   const photoInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
@@ -287,12 +286,6 @@ export function ReviewReceiverPage() {
               Approved by you. Waiting for admin approval.
             </p>
           ) : null}
-          <Button
-            variant="outline"
-            onClick={() => navigate(`/share-credentials/${profile.id}`)}
-          >
-            Share Credentials
-          </Button>
         </div>
       </div>
 

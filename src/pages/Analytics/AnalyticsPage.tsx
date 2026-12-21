@@ -151,16 +151,6 @@ export function AnalyticsPage() {
               >
                 View Profile
               </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpenId(null);
-                  navigate(`/share-credentials/${row.id}`);
-                }}
-              >
-                Share Credentials
-              </button>
             </div>
           ) : null}
         </div>

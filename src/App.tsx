@@ -2,11 +2,8 @@ import {BrowserRouter, Navigate, Outlet, Route, Routes, useLocation} from 'react
 import {AuthProvider, useAuth} from './auth/AuthContext';
 import {AppLayout} from './components/layout/AppLayout/AppLayout';
 import {DashboardPage} from './pages/Dashboard/DashboardPage';
-import {AddReceiverPage} from './pages/AddReceiver/AddReceiverPage';
 import {ReceiversPage} from './pages/Receivers/ReceiversPage';
 import {ReviewReceiverPage} from './pages/Receivers/ReviewReceiverPage';
-import {ShareCredentialsPage} from './pages/ShareCredentials/ShareCredentialsPage';
-import {ShareCredentialDetailPage} from './pages/ShareCredentials/ShareCredentialDetailPage';
 import {AnalyticsPage} from './pages/Analytics/AnalyticsPage';
 import {ProfilePage} from './pages/Profile/ProfilePage';
 import {LoginPage} from './pages/Login/LoginPage';
@@ -45,14 +42,8 @@ export default function App() {
           <Route path="/useregistration/*" element={<OnboardingRedirect />} />
           <Route element={<ProtectedShell />}>
             <Route path="/" element={<DashboardPage />} />
-            <Route path="/add-receiver" element={<AddReceiverPage />} />
             <Route path="/receivers" element={<ReceiversPage />} />
             <Route path="/receivers/:id" element={<ReviewReceiverPage />} />
-            <Route path="/share-credentials" element={<ShareCredentialsPage />} />
-            <Route
-              path="/share-credentials/:id"
-              element={<ShareCredentialDetailPage />}
-            />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>

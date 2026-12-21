@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {useNavigate} from 'react-router-dom';
-import {Filter, MoreVertical, Plus, Search} from 'lucide-react';
-import {Avatar, Badge, Button, Card, Table, type TableColumn} from '../../components/ui';
+import {Filter, MoreVertical, Search} from 'lucide-react';
+import {Avatar, Badge, Card, Table, type TableColumn} from '../../components/ui';
 import {ReceiverStatusBadge} from '../../components/receivers/ReceiverStatusBadge/ReceiverStatusBadge';
 import {listReceivers} from '../../api/agent';
 import {ApiError} from '../../api/client';
@@ -201,16 +201,6 @@ export function ReceiversPage() {
               >
                 View Profile
               </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpenId(null);
-                  navigate(`/share-credentials/${row.id}`);
-                }}
-              >
-                Share Credentials
-              </button>
             </div>
           ) : null}
         </div>
@@ -225,13 +215,6 @@ export function ReceiversPage() {
           <h1 className={styles.title}>Receivers</h1>
           <p className={styles.subtitle}>Manage all receiver profiles</p>
         </div>
-        <Button
-          variant="primary"
-          leftIcon={<Plus size={18} />}
-          onClick={() => navigate('/add-receiver')}
-        >
-          Create Receiver
-        </Button>
       </div>
 
       <Card className={styles.tableCard} padding="none">

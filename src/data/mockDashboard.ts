@@ -44,22 +44,6 @@ export function levelTone(level: number): BadgeTone {
 
 export const QUICK_ACTIONS: QuickAction[] = [
   {
-    id: 'create',
-    title: 'Create Receiver',
-    description: 'Add new receiver profile',
-    variant: 'primary',
-    icon: 'plus',
-    path: '/add-receiver',
-  },
-  {
-    id: 'link',
-    title: 'Generate Link',
-    description: 'Create onboarding link',
-    variant: 'outline',
-    icon: 'link',
-    path: '/share-credentials',
-  },
-  {
     id: 'receivers',
     title: 'View Receivers',
     description: 'Manage your receiver list',
