@@ -1,63 +1,56 @@
-import {useEffect, useMemo, useState, type FormEvent} from 'react';
+import {useMemo, useState, type FormEvent} from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-import {
-  ArrowLeft,
-  CalendarDays,
-  Check,
-  Copy,
-  ExternalLink,
-  Medal,
-  QrCode,
-  User,
-  Users,
-} from 'lucide-react';
-import {
-  Button,
-  Card,
-  Input,
-  Select,
-  SelectionCardGroup,
-} from '../../components/ui';
-import {
-  createReceiver as createReceiverApi,
-  fetchCallRates,
-  type AgentCallRate,
-} from '../../api/agent';
+import {ArrowLeft, CalendarDays, Check, Copy, ExternalLink, QrCode, User, Users} from 'lucide-react';
+import {Button, Card, Input, Select} from '../../components/ui';
+import {createReceiver as createReceiverApi} from '../../api/agent';
 import {ApiError} from '../../api/client';
 import styles from './AddReceiverPage.module.css';
 
 type Gender = 'male' | 'female' | 'other';
-type Level = '1' | '2' | '3';
 
 type ReceiverDraft = {
   name: string;
-  age: string;
+  /** YYYY-MM-DD */
+  dateOfBirth: string;
   gender: Gender | '';
-  level: Level | '';
 };
 
 type CreatedReceiver = {
   name: string;
-  age: string;
+  dateOfBirth: string;
+  age: number;
   gender: Gender;
-  level: Level;
   onboardingLink: string;
 };
+
+/** Format a Date as YYYY-MM-DD in local time (for date input min/max). */
+function toIsoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+/** Full years between a YYYY-MM-DD date of birth and today. NaN if invalid. */
+function ageFromDob(dob: string): number {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return Number.NaN;
+  const [y, m, d] = dob.split('-').map(Number);
+  const today = new Date();
+  let age = today.getFullYear() - y;
+  const monthDiff = today.getMonth() + 1 - m;
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) age -= 1;
+  return age;
+}
+
+const TODAY = new Date();
+const MAX_DOB = toIsoDate(new Date(TODAY.getFullYear() - 18, TODAY.getMonth(), TODAY.getDate()));
+const MIN_DOB = toIsoDate(new Date(TODAY.getFullYear() - 80, TODAY.getMonth(), TODAY.getDate()));
 
 const GENDER_OPTIONS = [
   {value: 'male', label: 'Male'},
   {value: 'female', label: 'Female'},
   {value: 'other', label: 'Other'},
 ];
-
-/** Level choices come from the admin Call Rates settings, not hardcoded. */
-function toLevelOptions(rates: AgentCallRate[]) {
-  return rates.map(rate => ({
-    value: String(rate.level),
-    title: rate.label,
-    subtitle: `${rate.coinsPerMinute.toLocaleString('en-IN')} coins/min`,
-  }));
-}
 
 const NEXT_STEPS = [
   'Share the onboarding link with the receiver via WhatsApp or other messaging platforms.',
@@ -68,9 +61,8 @@ const NEXT_STEPS = [
 
 const EMPTY_FORM: ReceiverDraft = {
   name: '',
-  age: '',
+  dateOfBirth: '',
   gender: '',
-  level: '',
 };
 
 function genderLabel(gender: Gender): string {
@@ -94,45 +86,27 @@ export function AddReceiverPage() {
   const [showQr, setShowQr] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
-  const [levelOptions, setLevelOptions] = useState<ReturnType<typeof toLevelOptions>>([]);
-  const [ratesError, setRatesError] = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchCallRates()
-      .then(result => {
-        if (!cancelled) setLevelOptions(toLevelOptions(result.rates || []));
-      })
-      .catch(() => {
-        if (!cancelled) setRatesError('Could not load levels and rates. Please refresh.');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   const isFormComplete = useMemo(() => {
-    const ageNum = Number(form.age);
+    const age = ageFromDob(form.dateOfBirth);
     return (
       form.name.trim().length > 1 &&
-      Number.isFinite(ageNum) &&
-      ageNum >= 18 &&
-      ageNum <= 80 &&
-      Boolean(form.gender) &&
-      Boolean(form.level)
+      Number.isFinite(age) &&
+      age >= 18 &&
+      age <= 80 &&
+      Boolean(form.gender)
     );
   }, [form]);
 
   function validate(): boolean {
     const next: Partial<Record<keyof ReceiverDraft, string>> = {};
     if (!form.name.trim()) next.name = 'Receiver name is required.';
-    const ageNum = Number(form.age);
-    if (!form.age.trim()) next.age = 'Age is required.';
-    else if (!Number.isFinite(ageNum) || ageNum < 18 || ageNum > 80) {
-      next.age = 'Enter a valid age between 18 and 80.';
+    const age = ageFromDob(form.dateOfBirth);
+    if (!form.dateOfBirth) next.dateOfBirth = 'Date of birth is required.';
+    else if (!Number.isFinite(age) || age < 18 || age > 80) {
+      next.dateOfBirth = 'Date of birth must give an age between 18 and 80.';
     }
     if (!form.gender) next.gender = 'Select a gender.';
-    if (!form.level) next.level = 'Select a level.';
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -147,16 +121,15 @@ export function AddReceiverPage() {
       const name = form.name.trim();
       const result = await createReceiverApi({
         name,
-        age: Number(form.age),
+        dateOfBirth: form.dateOfBirth,
         gender: form.gender as Gender,
-        level: Number(form.level),
       });
 
       setCreated({
         name,
-        age: form.age.trim(),
+        dateOfBirth: form.dateOfBirth,
+        age: ageFromDob(form.dateOfBirth),
         gender: form.gender as Gender,
-        level: form.level as Level,
         onboardingLink: result.onboardingLink,
       });
       setCopied(false);
@@ -233,16 +206,16 @@ export function AddReceiverPage() {
                 <dd>{created.name}</dd>
               </div>
               <div>
+                <dt>Date of birth</dt>
+                <dd>{created.dateOfBirth}</dd>
+              </div>
+              <div>
                 <dt>Age</dt>
                 <dd>{created.age}</dd>
               </div>
               <div>
                 <dt>Gender</dt>
                 <dd>{genderLabel(created.gender)}</dd>
-              </div>
-              <div>
-                <dt>Level</dt>
-                <dd className={styles.levelValue}>Level {created.level}</dd>
               </div>
             </dl>
           </div>
@@ -365,16 +338,15 @@ export function AddReceiverPage() {
           />
 
           <Input
-            name="age"
-            type="number"
-            min={18}
-            max={80}
-            label="Age"
+            name="dateOfBirth"
+            type="date"
+            min={MIN_DOB}
+            max={MAX_DOB}
+            label="Date of Birth"
             labelIcon={<CalendarDays size={15} />}
-            placeholder="Enter age"
-            value={form.age}
-            onChange={event => setForm(prev => ({...prev, age: event.target.value}))}
-            error={errors.age}
+            value={form.dateOfBirth}
+            onChange={event => setForm(prev => ({...prev, dateOfBirth: event.target.value}))}
+            error={errors.dateOfBirth}
           />
 
           <Select
@@ -391,15 +363,6 @@ export function AddReceiverPage() {
               }))
             }
             error={errors.gender}
-          />
-
-          <SelectionCardGroup
-            label="Level"
-            labelIcon={<Medal size={15} />}
-            options={levelOptions}
-            value={form.level}
-            onChange={value => setForm(prev => ({...prev, level: value as Level}))}
-            error={errors.level || ratesError}
           />
 
           {formError ? (

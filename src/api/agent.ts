@@ -66,9 +66,9 @@ export async function updateAgentProfile(payload: {
 
 export async function createReceiver(payload: {
   name: string;
-  age: number;
+  /** YYYY-MM-DD. The backend derives age from it. */
+  dateOfBirth: string;
   gender: 'male' | 'female' | 'other';
-  level: number;
   asDraft?: boolean;
 }) {
   const result = await apiRequest<CreatedReceiverResult>('/agent/receivers', {
