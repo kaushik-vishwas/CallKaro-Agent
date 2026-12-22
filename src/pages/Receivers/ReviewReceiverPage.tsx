@@ -75,6 +75,7 @@ export function ReviewReceiverPage() {
   const [proxyMessage, setProxyMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [proxyBusy, setProxyBusy] = useState(false);
+  const [approveLevel, setApproveLevel] = useState<number>(0);
   const [videoOpen, setVideoOpen] = useState(false);
   const [proxyVideoOpen, setProxyVideoOpen] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -258,13 +259,26 @@ export function ReviewReceiverPage() {
           ) : null}
           {statusKey === 'pending_review' ? (
             <>
+              <label style={{display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600}}>
+                Level
+                <select
+                  value={approveLevel}
+                  disabled={busy}
+                  onChange={event => setApproveLevel(Number(event.target.value))}
+                >
+                  <option value={0}>Select level</option>
+                  <option value={1}>Level 1</option>
+                  <option value={2}>Level 2</option>
+                  <option value={3}>Level 3</option>
+                </select>
+              </label>
               <Button
                 variant="primary"
                 leftIcon={<Check size={16} />}
-                disabled={busy}
+                disabled={busy || approveLevel === 0}
                 onClick={() =>
                   void runAction(async () => {
-                    await approveReceiverByAgent(profile.id);
+                    await approveReceiverByAgent(profile.id, approveLevel);
                     await refreshProfile();
                   })
                 }

@@ -191,11 +191,11 @@ export async function submitReceiverForReview(id: string) {
   );
 }
 
-/** Agent approval (step 1 of 2). Admin approval follows. */
-export async function approveReceiverByAgent(id: string) {
+/** Agent approval (step 1 of 2). The agent must set the level (1-3). Admin approval follows. */
+export async function approveReceiverByAgent(id: string, level: number) {
   return apiRequest<{receiver: ReceiverProfile}>(
     `/agent/receivers/${id}/approve`,
-    {method: 'POST', body: JSON.stringify({})},
+    {method: 'POST', body: JSON.stringify({level})},
   );
 }
 
