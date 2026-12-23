@@ -3,8 +3,10 @@ import {Link, Navigate, useParams} from 'react-router-dom';
 import {ArrowLeft, Check, Download, Play, Plus, X} from 'lucide-react';
 import {Badge, Button, Card, Input, TextArea} from '../../components/ui';
 import {
+  fetchCallRates,
   fetchReceiver,
   approveReceiverByAgent,
+  type AgentCallRate,
   rejectReceiverByAgent,
   submitReceiverForReview,
   updateReceiverProxyProfile,
@@ -76,6 +78,21 @@ export function ReviewReceiverPage() {
   const [busy, setBusy] = useState(false);
   const [proxyBusy, setProxyBusy] = useState(false);
   const [approveLevel, setApproveLevel] = useState<number>(0);
+  const [callRates, setCallRates] = useState<AgentCallRate[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchCallRates()
+      .then(result => {
+        if (!cancelled) setCallRates(result.rates || []);
+      })
+      .catch(() => {
+        // Rates are display-only here; the page still works without them.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   const [videoOpen, setVideoOpen] = useState(false);
   const [proxyVideoOpen, setProxyVideoOpen] = useState(false);
   const [photos, setPhotos] = useState<string[]>([]);
@@ -259,19 +276,6 @@ export function ReviewReceiverPage() {
           ) : null}
           {statusKey === 'pending_review' ? (
             <>
-              <label style={{display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600}}>
-                Level
-                <select
-                  value={approveLevel}
-                  disabled={busy}
-                  onChange={event => setApproveLevel(Number(event.target.value))}
-                >
-                  <option value={0}>Select level</option>
-                  <option value={1}>Level 1</option>
-                  <option value={2}>Level 2</option>
-                  <option value={3}>Level 3</option>
-                </select>
-              </label>
               <Button
                 variant="primary"
                 leftIcon={<Check size={16} />}
@@ -372,11 +376,46 @@ export function ReviewReceiverPage() {
                 <dd>{profile.gender}</dd>
               </div>
               <div>
+                <dt>Coins / min</dt>
+                <dd>
+                  {(() => {
+                    const shownLevel =
+                      statusKey === 'pending_review' && approveLevel ? approveLevel : profile.level;
+                    const coins = callRates.find(r => r.level === shownLevel)?.coinsPerMinute;
+                    return coins !== undefined ? coins.toLocaleString('en-IN') : '—';
+                  })()}
+                </dd>
+              </div>
+              <div className={styles.levelCell}>
                 <dt>Level</dt>
                 <dd>
-                  <Badge tone={levelTone(profile.level)}>
-                    Level {profile.level}
-                  </Badge>
+                  {statusKey === 'pending_review' ? (
+                    <div className={styles.levelPicker}>
+                      <select
+                        aria-label="Select level"
+                        className={styles.levelSelect}
+                        value={approveLevel}
+                        disabled={busy}
+                        onChange={event => setApproveLevel(Number(event.target.value))}
+                      >
+                        <option value={0}>Select level</option>
+                        {callRates.map(rate => (
+                          <option key={rate.level} value={rate.level}>
+                            Level {rate.level} · {rate.coinsPerMinute.toLocaleString('en-IN')} coins/min
+                          </option>
+                        ))}
+                      </select>
+                      <span className={styles.levelHint}>
+                        {approveLevel
+                          ? `Level ${approveLevel} will be saved when you approve.`
+                          : 'Choose a level before approving.'}
+                      </span>
+                    </div>
+                  ) : (
+                    <Badge tone={levelTone(profile.level)}>
+                      Level {profile.level}
+                    </Badge>
+                  )}
                 </dd>
               </div>
             </dl>
