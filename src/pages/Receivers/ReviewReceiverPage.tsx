@@ -368,6 +368,14 @@ export function ReviewReceiverPage() {
                 <dd>{profile.name}</dd>
               </div>
               <div>
+                <dt>Mobile</dt>
+                <dd>{profile.phone || '—'}</dd>
+              </div>
+              <div>
+                <dt>Email</dt>
+                <dd>{profile.email || '—'}</dd>
+              </div>
+              <div>
                 <dt>Age</dt>
                 <dd>{profile.age}</dd>
               </div>

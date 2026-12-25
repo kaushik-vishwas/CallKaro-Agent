@@ -96,6 +96,11 @@ export function ReceiversPage() {
       render: row => <span className={styles.receiverId}>{row.code ?? row.id}</span>,
     },
     {
+      key: 'mobile',
+      header: 'Mobile',
+      render: row => <span className={styles.metric}>{row.phone || '—'}</span>,
+    },
+    {
       key: 'agent',
       header: 'Assigned Agent',
       render: row => (

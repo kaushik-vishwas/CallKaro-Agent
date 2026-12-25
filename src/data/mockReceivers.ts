@@ -14,6 +14,8 @@ export type ReceiverStage =
 export type ReceiverListItem = {
   id: string;
   name: string;
+  /** Receiver's mobile number. */
+  phone?: string;
   level: number;
   status: ReceiverStatus;
   stage?: ReceiverStage | null;
@@ -43,6 +45,8 @@ export type KycDocument = {
 };
 
 export type ReceiverProfile = ReceiverListItem & {
+  /** Receiver's sign-in email. */
+  email?: string;
   age: number;
   gender: 'Male' | 'Female' | 'Other';
   bio: string;
